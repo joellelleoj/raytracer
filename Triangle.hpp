@@ -1,6 +1,6 @@
 #include <iostream>
 #include <cmath>
-#include "Vector.h"
+#include "Vector.hpp"
 
 struct Triangle{
     Vector v0, v1, v2;
