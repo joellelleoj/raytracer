@@ -1,11 +1,11 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "stb_image_write.h"
+#include "stb_image_write.hpp"
 #include <iostream>
 #include <vector>
 #include <filesystem>
 #include <string>
-#include "RGB.h"
-#include "Timer.h"
+#include "RGB.hpp"
+#include "Timer.hpp"
 
 // Höhe und Breite (Anzahl der gesamten Pixel des krierten Bildes)
 const int width = 256; 
