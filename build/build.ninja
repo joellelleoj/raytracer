@@ -11,7 +11,7 @@
 # =============================================================================
 
 # =============================================================================
-# Project: MeshViewer
+# Project: RayTracer
 # Configurations: 
 # =============================================================================
 
@@ -36,38 +36,62 @@ include CMakeFiles/rules.ninja
 
 cmake_ninja_workdir = C$:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/build/
 # =============================================================================
-# Object build statements for EXECUTABLE target mesh_viewer
+# Object build statements for EXECUTABLE target raytracer
 
 
 #############################################
-# Order-only phony target for mesh_viewer
+# Order-only phony target for raytracer
 
-build cmake_object_order_depends_target_mesh_viewer: phony || .
+build cmake_object_order_depends_target_raytracer: phony || .
 
-build CMakeFiles/mesh_viewer.dir/main.cpp.obj: CXX_COMPILER__mesh_viewer_unscanned_ C$:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/main.cpp || cmake_object_order_depends_target_mesh_viewer
+build CMakeFiles/raytracer.dir/geometry/Object.cpp.obj: CXX_COMPILER__raytracer_unscanned_ C$:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/geometry/Object.cpp || cmake_object_order_depends_target_raytracer
   DEFINES = -D_CRT_SECURE_NO_WARNINGS
-  DEP_FILE = CMakeFiles\mesh_viewer.dir\main.cpp.obj.d
+  DEP_FILE = CMakeFiles\raytracer.dir\geometry\Object.cpp.obj.d
   FLAGS = -std=gnu++17
-  INCLUDES = -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/include
-  OBJECT_DIR = CMakeFiles\mesh_viewer.dir
-  OBJECT_FILE_DIR = CMakeFiles\mesh_viewer.dir
+  INCLUDES = -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/geometry -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/math -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/material -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/parser
+  OBJECT_DIR = CMakeFiles\raytracer.dir
+  OBJECT_FILE_DIR = CMakeFiles\raytracer.dir\geometry
+
+build CMakeFiles/raytracer.dir/main.cpp.obj: CXX_COMPILER__raytracer_unscanned_ C$:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/main.cpp || cmake_object_order_depends_target_raytracer
+  DEFINES = -D_CRT_SECURE_NO_WARNINGS
+  DEP_FILE = CMakeFiles\raytracer.dir\main.cpp.obj.d
+  FLAGS = -std=gnu++17
+  INCLUDES = -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/geometry -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/math -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/material -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/parser
+  OBJECT_DIR = CMakeFiles\raytracer.dir
+  OBJECT_FILE_DIR = CMakeFiles\raytracer.dir
+
+build CMakeFiles/raytracer.dir/parser/MaterialLoader.cpp.obj: CXX_COMPILER__raytracer_unscanned_ C$:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/parser/MaterialLoader.cpp || cmake_object_order_depends_target_raytracer
+  DEFINES = -D_CRT_SECURE_NO_WARNINGS
+  DEP_FILE = CMakeFiles\raytracer.dir\parser\MaterialLoader.cpp.obj.d
+  FLAGS = -std=gnu++17
+  INCLUDES = -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/geometry -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/math -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/material -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/parser
+  OBJECT_DIR = CMakeFiles\raytracer.dir
+  OBJECT_FILE_DIR = CMakeFiles\raytracer.dir\parser
+
+build CMakeFiles/raytracer.dir/parser/OBJLoader.cpp.obj: CXX_COMPILER__raytracer_unscanned_ C$:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/parser/OBJLoader.cpp || cmake_object_order_depends_target_raytracer
+  DEFINES = -D_CRT_SECURE_NO_WARNINGS
+  DEP_FILE = CMakeFiles\raytracer.dir\parser\OBJLoader.cpp.obj.d
+  FLAGS = -std=gnu++17
+  INCLUDES = -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/geometry -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/math -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/material -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/parser
+  OBJECT_DIR = CMakeFiles\raytracer.dir
+  OBJECT_FILE_DIR = CMakeFiles\raytracer.dir\parser
 
 
 # =============================================================================
-# Link build statements for EXECUTABLE target mesh_viewer
+# Link build statements for EXECUTABLE target raytracer
 
 
 #############################################
-# Link the executable mesh_viewer.exe
+# Link the executable raytracer.exe
 
-build mesh_viewer.exe: CXX_EXECUTABLE_LINKER__mesh_viewer_ CMakeFiles/mesh_viewer.dir/main.cpp.obj
+build raytracer.exe: CXX_EXECUTABLE_LINKER__raytracer_ CMakeFiles/raytracer.dir/geometry/Object.cpp.obj CMakeFiles/raytracer.dir/main.cpp.obj CMakeFiles/raytracer.dir/parser/MaterialLoader.cpp.obj CMakeFiles/raytracer.dir/parser/OBJLoader.cpp.obj
   LINK_LIBRARIES = -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
-  OBJECT_DIR = CMakeFiles\mesh_viewer.dir
+  OBJECT_DIR = CMakeFiles\raytracer.dir
   POST_BUILD = cd .
   PRE_LINK = cd .
-  TARGET_FILE = mesh_viewer.exe
-  TARGET_IMPLIB = libmesh_viewer.dll.a
-  TARGET_PDB = mesh_viewer.exe.dbg
+  TARGET_FILE = raytracer.exe
+  TARGET_IMPLIB = libraytracer.dll.a
+  TARGET_PDB = raytracer.exe.dbg
 
 
 #############################################
@@ -95,7 +119,7 @@ build rebuild_cache: phony CMakeFiles/rebuild_cache.util
 # =============================================================================
 # Target aliases.
 
-build mesh_viewer: phony mesh_viewer.exe
+build raytracer: phony raytracer.exe
 
 # =============================================================================
 # Folder targets.
@@ -105,7 +129,7 @@ build mesh_viewer: phony mesh_viewer.exe
 #############################################
 # Folder: C:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/build
 
-build all: phony mesh_viewer.exe
+build all: phony raytracer.exe
 
 # =============================================================================
 # Built-in targets

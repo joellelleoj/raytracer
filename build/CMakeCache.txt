@@ -157,7 +157,7 @@ CMAKE_PROJECT_DESCRIPTION:STATIC=
 CMAKE_PROJECT_HOMEPAGE_URL:STATIC=
 
 //Value Computed by CMake
-CMAKE_PROJECT_NAME:STATIC=MeshViewer
+CMAKE_PROJECT_NAME:STATIC=RayTracer
 
 //Path to a program.
 CMAKE_RANLIB:FILEPATH=C:/mingw64/bin/ranlib.exe
@@ -250,6 +250,15 @@ MeshViewer_IS_TOP_LEVEL:STATIC=ON
 
 //Value Computed by CMake
 MeshViewer_SOURCE_DIR:STATIC=C:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer
+
+//Value Computed by CMake
+RayTracer_BINARY_DIR:STATIC=C:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/build
+
+//Value Computed by CMake
+RayTracer_IS_TOP_LEVEL:STATIC=ON
+
+//Value Computed by CMake
+RayTracer_SOURCE_DIR:STATIC=C:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer
 
 
 ########################

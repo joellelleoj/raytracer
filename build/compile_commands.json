@@ -1,8 +1,26 @@
 [
 {
   "directory": "C:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/build",
-  "command": "C:\\mingw64\\bin\\c++.exe -D_CRT_SECURE_NO_WARNINGS -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/include -std=gnu++17 -o CMakeFiles\\mesh_viewer.dir\\main.cpp.obj -c C:\\Users\\ejoel\\ComputerGrafik\\PVL\\graphicrenderer\\main.cpp",
+  "command": "C:\\mingw64\\bin\\c++.exe -D_CRT_SECURE_NO_WARNINGS -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/geometry -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/math -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/material -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/parser -std=gnu++17 -o CMakeFiles\\raytracer.dir\\geometry\\Object.cpp.obj -c C:\\Users\\ejoel\\ComputerGrafik\\PVL\\graphicrenderer\\geometry\\Object.cpp",
+  "file": "C:\\Users\\ejoel\\ComputerGrafik\\PVL\\graphicrenderer\\geometry\\Object.cpp",
+  "output": "CMakeFiles\\raytracer.dir\\geometry\\Object.cpp.obj"
+},
+{
+  "directory": "C:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/build",
+  "command": "C:\\mingw64\\bin\\c++.exe -D_CRT_SECURE_NO_WARNINGS -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/geometry -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/math -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/material -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/parser -std=gnu++17 -o CMakeFiles\\raytracer.dir\\main.cpp.obj -c C:\\Users\\ejoel\\ComputerGrafik\\PVL\\graphicrenderer\\main.cpp",
   "file": "C:\\Users\\ejoel\\ComputerGrafik\\PVL\\graphicrenderer\\main.cpp",
-  "output": "CMakeFiles\\mesh_viewer.dir\\main.cpp.obj"
+  "output": "CMakeFiles\\raytracer.dir\\main.cpp.obj"
+},
+{
+  "directory": "C:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/build",
+  "command": "C:\\mingw64\\bin\\c++.exe -D_CRT_SECURE_NO_WARNINGS -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/geometry -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/math -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/material -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/parser -std=gnu++17 -o CMakeFiles\\raytracer.dir\\parser\\MaterialLoader.cpp.obj -c C:\\Users\\ejoel\\ComputerGrafik\\PVL\\graphicrenderer\\parser\\MaterialLoader.cpp",
+  "file": "C:\\Users\\ejoel\\ComputerGrafik\\PVL\\graphicrenderer\\parser\\MaterialLoader.cpp",
+  "output": "CMakeFiles\\raytracer.dir\\parser\\MaterialLoader.cpp.obj"
+},
+{
+  "directory": "C:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/build",
+  "command": "C:\\mingw64\\bin\\c++.exe -D_CRT_SECURE_NO_WARNINGS -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/geometry -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/math -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/material -IC:/Users/ejoel/ComputerGrafik/PVL/graphicrenderer/parser -std=gnu++17 -o CMakeFiles\\raytracer.dir\\parser\\OBJLoader.cpp.obj -c C:\\Users\\ejoel\\ComputerGrafik\\PVL\\graphicrenderer\\parser\\OBJLoader.cpp",
+  "file": "C:\\Users\\ejoel\\ComputerGrafik\\PVL\\graphicrenderer\\parser\\OBJLoader.cpp",
+  "output": "CMakeFiles\\raytracer.dir\\parser\\OBJLoader.cpp.obj"
 }
 ]
