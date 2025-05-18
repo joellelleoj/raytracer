@@ -9,6 +9,7 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/math
     ${CMAKE_SOURCE_DIR}/material
     ${CMAKE_SOURCE_DIR}/parser
+    ${CMAKE_SOURCE_DIR}/generation
 )
 
 
@@ -19,6 +20,7 @@ file(GLOB_RECURSE SOURCES
     "math/*.cpp"
     "parser/*.cpp"
     "main.cpp"
+    "generation/*.cpp"
 )
 
 # Exclude includes from compile list if needed

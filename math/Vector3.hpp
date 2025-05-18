@@ -1,6 +1,6 @@
 #ifndef VECTOR_HPP
 #define VECTOR_HPP
-#include<cmath>
+#include <cmath>
 #include <iostream>
 
 /**

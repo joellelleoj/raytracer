@@ -1,4 +1,4 @@
-[INFO] Loading OBJ file: ../test.obj
+[INFO] Loading OBJ file: ../../test.obj
 [OBJLoader] Line 15 error: Incomplete vertex position
 [OBJLoader] Line 16 error: Incomplete vertex position
 [OBJLoader] Line 27 error: Normal vector not unit length: length = 3.741657
@@ -71,7 +71,7 @@ Texture Anzahl: 4
 [Warning] Unused vertex v[6]: (1.456, 3.21, 9.123)
 [Warning] Unused vertex v[8]: (0.5, 0.52131, 1)
 [OBJLoader] Total unused vertex positions: 2
-Success! Loaded in 0.0152228 seconds
+Success! Loaded in 0.0228754 seconds
 
 [DEBUG] Loaded Geometry Overview:
 Vertices: 31
@@ -153,4 +153,9 @@ Anzahl Normalen (vn): 6
   Triangle[10] Material: MaterialTwo
 
 == Ray Intersection Test ==
-No hit
+Hit!
+  Hit position : (0, 0, 0)
+  Distance     : 5
+  Normal       : Normal(0, 0, 1)
+  Object hit   : 0000015A3997E950
+Hit triangle at: (0, 0, 0)

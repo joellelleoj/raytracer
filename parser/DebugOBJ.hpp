@@ -69,7 +69,7 @@ void debugPrintLoadedObject(const Object& obj) {
 
 }
 
-void debugOBJLoader(const std::string& path) {
+void debugOBJLoader(const std::string& path, Scene* scene) {
     using namespace std::chrono;
 
     if (!std::filesystem::exists(path)) {
@@ -84,9 +84,8 @@ void debugOBJLoader(const std::string& path) {
     std::chrono::duration<double> loadTime = end - start;
     std::cout << "Success! Loaded in " << loadTime.count() << " seconds\n";
 
-    Scene scene;
-    scene.addObject(std::move(obj));
-    const Object& loadedObj = *scene.getObjects().back();
+    scene->addObject(std::move(obj));
+    const Object& loadedObj = *scene->getObjects().back();
     debugPrintLoadedObject(loadedObj);
 
 }
