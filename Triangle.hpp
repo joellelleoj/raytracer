@@ -12,6 +12,7 @@ struct Triangle{
 
     Vector normal() const { return edge10().cross(edge21()).normalize();}
 
+    double centerX() const { return (v0.e[0] + v1.e[0] + v2.e[0]) * (1/3);}
 };
 
 std::ostream& operator<<(std::ostream& os, const Triangle& t) {

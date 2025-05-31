@@ -43,10 +43,15 @@ int main() {
         for(int j = 0; j < width; j++) {
             colors.at(i * width + j).r = static_cast<unsigned char>((double(i) / (width - 1)) * 255);
             colors.at(i * width + j).g = static_cast<unsigned char>((double(j) / (height - 1)) * 255);
+            int answer = i;
+            answer /= j;
+            std::cout << "I: " << i << ", J: " << j << " i/= j " << answer << std::endl; 
         }
     }
     std::vector<unsigned char> image_data = to_raw_image_data(colors);
     save_image_as_png(image_data, width, height);
+
+
 }
 
 std::vector<unsigned char> to_raw_image_data(const std::vector<RGB>& colors) {

@@ -53,6 +53,19 @@ struct Vector{
         return Vector(e[0] * t, e[1] * t, e[2] * t);
     }
 
+    Vector operator*(int t) const {
+        return Vector(e[0] * t, e[1] * t, e[2] * t);
+    }
+
+    Vector operator/(int t) const {
+        return Vector(e[0] / t, e[1] / t, e[2] / t);
+    }
+
+    Vector operator/(double t) const {
+        return Vector(e[0] / t, e[1] / t, e[2] / t);
+    }
+
+
 
     Vector cross(const Vector& v) const {   //Kreuzprodukt
         return Vector(
@@ -89,3 +102,4 @@ std::ostream& operator<<(std::ostream& os, const Vector& v) {
     os << "(" << v.e[0] << ", " << v.e[1] << ", " << v.e[2] << ")";
     return os;
 }
+

@@ -1,4 +1,4 @@
-#include "Vector.h"
+#include "Vector.hpp"
 
 class Ray {
     private:
@@ -15,6 +15,4 @@ class Ray {
         Point at(double t) const {
             return orig + dir*t;
         }
-
-  
 };
