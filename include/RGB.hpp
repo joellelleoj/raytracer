@@ -1,12 +1,11 @@
 #include <vector>
 
 struct RGB{
-        unsigned char r;
-        unsigned char g;
-        unsigned char b;
+        unsigned char r, g, b;
 
-        RGB(unsigned char red, unsigned char blue, unsigned char green) : r(red), b(blue), g(green){}
-
+        RGB(unsigned char red, unsigned char green, unsigned char blue)
+        : r(red), g(green), b(blue) {}
+    
         static RGB red()   { return RGB(255, 0, 0); }
         static RGB green() { return RGB(0, 255, 0); }
         static RGB blue()  { return RGB(0, 0, 255); }
