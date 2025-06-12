@@ -1,4 +1,5 @@
 #include "OBJLoader.hpp"
+// line 102 ignoriert aktuell Texturenkoordinaten
 
 struct IndexTriple {
     size_t vIdx = 0;
@@ -62,7 +63,8 @@ std::unique_ptr<Object> OBJLoader::load(const std::string& filepath) {
             }  else if (type == "vt") {
                 auto values = algorithm::parseFloatList(tail);
                 if (values.size() != 2)
-                    throw std::runtime_error("Invalid texture coordinate entry: expected exactly 2 values");
+                    //throw std::runtime_error("Invalid texture coordinate entry: expected exactly 2 values");
+                    continue;
                 texcoords.emplace_back(values[0], values[1]);
             } else if (type == "usemtl") {
                 currentMaterial = tail;
@@ -97,8 +99,8 @@ std::unique_ptr<Object> OBJLoader::load(const std::string& filepath) {
                         if (vn >= normals.size() && s2 != std::string::npos)
                             std::cerr << "[Warning] Normal index out of bounds on line " << lineNumber << "\n";
                         if (vt >= texcoords.size() && s1 != std::string::npos && s2 > s1)
-                            std::cerr << "[Warning] Texture coord index out of bounds on line " << lineNumber << "\n";
-            
+                            //std::cerr << "[Warning] Texture coord index out of bounds on line " << lineNumber << "\n";
+                            vt = 0; // oder: vt = std::numeric_limits<size_t>::max();
                         faceTriples.push_back({v, vt, vn});
                         faceVIndices.push_back(v);
                     }
@@ -193,7 +195,7 @@ std::unique_ptr<Object> OBJLoader::load(const std::string& filepath) {
     size_t unusedCount  = 0;
     for (size_t i = 0; i < used.size(); ++i) {
         if (!used[i]) {
-            std::cerr << "[Warning] Unused vertex v[" << i << "]: " << positions[i] << "\n";
+            //std::cerr << "[Warning] Unused vertex v[" << i << "]: " << positions[i] << "\n";
             ++unusedCount ;
         }
     }

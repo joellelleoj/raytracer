@@ -1,14 +1,9 @@
 #include "Generation.hpp"
 
 //Strahlverfolgung
-HitInfo raytrace(const Ray& ray, Scene* scene){
+HitInfo raytrace(const Ray& ray, Scene* scene) {
     HitInfo hitinfo;
-    for(auto &object : scene->getObjects()){
-        HitInfo hit;
-        if(object->intersect(ray, hit) && hit.distance > 1e-8 && hit.distance < hitinfo.distance){
-            hitinfo = hit;
-        };
-    }
+    scene->intersect(ray, hitinfo); // Das nutzt das globale BVH!
     return hitinfo;
 }
 
@@ -41,21 +36,28 @@ void render(Camera* cam, Scene* scene){
     
     std::vector<unsigned char> raw;
     raw.reserve(height * width * 3);
+    int hitCount = 0;
     for(int y = 0; y < height; y++){
         for(int x = 0; x < width; x++){
             Ray ray = cam->get_ray(x,y);
             Color3 color;
             HitInfo hit = raytrace(ray, scene);
             if(hit.distance < std::numeric_limits<double>::max()){
-                color = Color3(1,1,0);      //hit.object->getMaterialForTriangle(); <- da muss farbe für das dreieck hin
+                hitCount++;
+                if (hit.material) {
+                    color = hit.material->Kd; // Nur Materialfarbe
+                } else {
+                    color = Color3(1,0,1); // fallback: magenta für fehlendes Material
+                }
             } else{
-            color = Color3(1,1,1);          //hier kommt der hintergrund hin
+                color = Color3(1,1,1); // Hintergrund
             }
             raw.push_back(color.r*255);
             raw.push_back(color.g*255);
             raw.push_back(color.b*255);
         } 
     }
+    std::cout << "Pixel mit Hit: " << hitCount << std::endl;
     save_image_as_png(raw, width, height);
 }
 

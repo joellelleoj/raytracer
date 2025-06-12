@@ -3,8 +3,9 @@
         {
             "name": "Win32",
             "includePath": [
-                "${workspaceFolder}/**",
-                "${workspaceFolder}/.git"
+                "${workspaceFolder}/math",
+                "${workspaceFolder}/material",
+                "${workspaceFolder}/**"
             ],
             "defines": [
                 "_DEBUG",

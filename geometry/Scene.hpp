@@ -2,8 +2,10 @@
 #define SCENE_H
 #include <vector>
 #include <memory>
-#include "../include/BVH.hpp"
+#include <iostream> // Für std::cout
+#include "../math/BVH.hpp"
 #include "Object.hpp"
+
 
 /**
  * @brief Szene mit Liste von Objekten.
@@ -12,6 +14,7 @@ class Scene {
 public:
     std::vector<std::unique_ptr<Object>> objects; 
     std::unique_ptr<BVH> root = nullptr;
+    std::vector<Vertex> allVertices; // globales Vertex-Array für BVH
 
     Scene() = default;
 
@@ -25,10 +28,7 @@ public:
 
     void buildBVH() {
         std::vector<Triangle> allTriangles;
-        std::vector<Vertex> allVertices;
-
-        // Aktuell: pro Objekt BVH bauen oder global?
-        // Hier: globaler BVH über alle Objekte
+        allVertices.clear();
 
         size_t vertexOffset = 0;
         for (const auto& obj : objects) {
@@ -51,8 +51,14 @@ public:
         }
 
         // BVH bauen
-        root.reset(BVH::buildBVH(allTriangles, allVertices));
+        root = BVH::buildBVH(allTriangles, allVertices);
+    }
+
+    // Ray-Szene-Intersection: gibt true zurück, wenn ein Objekt getroffen wurde
+    bool intersect(const Ray& ray, HitInfo& hit) const {
+        if (!root) return false;
+        return root->intersect(ray, allVertices, hit);
     }
 };
 
-#endif 
+#endif

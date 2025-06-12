@@ -33,3 +33,18 @@ add_executable(raytracer ${SOURCES})
 if(WIN32)
     target_compile_definitions(raytracer PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()
+
+# main2.cpp als Testprogramm bauen
+add_executable(main2
+    main2.cpp
+    geometry/Object.cpp
+    parser/OBJLoader.cpp
+    parser/MaterialLoader.cpp
+    generation/Camera.cpp
+    generation/Generation.cpp
+    generation/stb_image_write_impl.cpp  
+    # ggf. weitere .cpp-Dateien, die für den Test gebraucht werden
+    # z.B. math/BVH.cpp, math/AABB.cpp, math/Vector3.cpp, etc.
+)
+
+target_link_libraries(main2 PRIVATE) # Falls du Libraries brauchst, hier eintragen

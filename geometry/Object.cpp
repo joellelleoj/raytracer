@@ -7,7 +7,9 @@ const Triangle& Object::getTriangle(size_t index) const { return triangles.at(in
 Triangle& Object::getTriangle(size_t index) { return triangles.at(index); }
 
 const std::vector<Vertex>& Object::getVertices() const { return vertices; }
-const std::vector<Triangle>& Object::getTriangles() const { return triangles; }
+const std::vector<Triangle>& Object::getTriangles() const {
+    return triangles;
+}
 
 size_t Object::addVertex(const Vertex& v) {
     vertices.push_back(v);
@@ -99,8 +101,7 @@ void Object::computeVertexNormals(bool smooth) {
         contributingTriangles[tri.i1].push_back(triIndex);
         contributingTriangles[tri.i2].push_back(triIndex);
 
-        std::cout << "[Triangle Normal] Triangle[" << triIndex << "] Normal = "
-                  << Normal(faceNormal.normalized()) << "\n";
+        //std::cout << "[Triangle Normal] Triangle[" << triIndex << "] Normal = " << Normal(faceNormal.normalized()) << "\n";
 
     }
 
@@ -110,13 +111,11 @@ void Object::computeVertexNormals(bool smooth) {
             Vector3 avg = normalSums[i].normalized();
             vertices[i].normal = Normal(avg);
 
-            std::cout << "[Vertex Normal] Vertex[" << i << "] = " << vertices[i].normal
-                      << " | From Triangles: ";
-            for (size_t t : contributingTriangles[i]) std::cout << t << " ";
-            std::cout << "\n";
+            //std::cout << "[Vertex Normal] Vertex[" << i << "] = " << vertices[i].normal << " | From Triangles: ";
+            // for (size_t t : contributingTriangles[i]) std::cout << t << " "; std::cout << "\n";
         } else {
             vertices[i].normal = Normal(); // default
-            std::cout << "[Vertex Normal] Vertex[" << i << "] = default (0,1,0) [unused]\n";
+            //std::cout << "[Vertex Normal] Vertex[" << i << "] = default (0,1,0) [unused]\n";
         }
     }
 }
