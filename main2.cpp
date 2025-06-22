@@ -16,7 +16,7 @@ int main() {
         Camera* cam = Camera::getInstance(Point3(10, 10, 10), Vector3(-1, -1, -1), {1920,1080}, 60);
 
         // Lade das Couch-Objekt (inkl. zugehöriger .mtl falls im OBJ referenziert)
-        std::string objPath = "../models/katana.obj";
+        std::string objPath = "models/katana.obj";
         auto obj = OBJLoader::load(objPath);
         if (!obj) {
             std::cerr << "Fehler beim Laden von " << objPath << "\n";

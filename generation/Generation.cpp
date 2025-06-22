@@ -1,4 +1,5 @@
 #include "Generation.hpp"
+#include <filesystem>
 
 //Strahlverfolgung
 HitInfo raytrace(const Ray& ray, Scene* scene) {
@@ -9,24 +10,32 @@ HitInfo raytrace(const Ray& ray, Scene* scene) {
 
 //Speichern
 void save_image_as_png(const std::vector<unsigned char>& image_data, int width, int height) {
-    // Speichern als PNG-Datei
-    std::string filename_string;
-    if(imageCounter == 0){
-        filename_string = "generatedImages/output.png";
-    } else {
-        filename_string = "generatedImages/output" + std::to_string(imageCounter) + ".png";
-    }
-    const char* filename = filename_string.c_str();
-    if(!(std::filesystem::exists("generatedImages") && std::filesystem::is_directory("generatedImages"))){
-        try{
-            std::filesystem::create_directory("generatedImages");
-            std::cout << "Verzeichnes \"generatedImages\" erstellt!" << std::endl;
-        } catch (const std::filesystem::filesystem_error& e){
+    // Sicherstellen, dass das Verzeichnis existiert
+    const std::string dir = "generatedImages";
+    if (!(std::filesystem::exists(dir) && std::filesystem::is_directory(dir))) {
+        try {
+            std::filesystem::create_directory(dir);
+            std::cout << "Verzeichnis \"generatedImages\" erstellt!" << std::endl;
+        } catch (const std::filesystem::filesystem_error& e) {
             std::cerr << "Fehler beim Erstellen des Verzeichnisses: " << e.what() << std::endl;
+            return;
         }
     }
+
+    // Eindeutigen Dateinamen finden
+    int counter = 0;
+    std::string filename_string;
+    do {
+        if (counter == 0)
+            filename_string = dir + "/output.png";
+        else
+            filename_string = dir + "/output" + std::to_string(counter) + ".png";
+        counter++;
+    } while (std::filesystem::exists(filename_string));
+
+    const char* filename = filename_string.c_str();
     stbi_write_png(filename, width, height, 3, image_data.data(), width * 3);
-    imageCounter++;
+    std::cout << "Bild gespeichert als: " << filename << std::endl;
 }
 
 // rendern des Bildes
