@@ -40,22 +40,22 @@ void render(Camera* cam, Scene* scene){
     for(int y = 0; y < height; y++){
         for(int x = 0; x < width; x++){
             Ray ray = cam->get_ray(x,y);
-            Color3 color;
+            Color3u8 color;
             HitInfo hit = raytrace(ray, scene);
             if(hit.distance < std::numeric_limits<double>::max()){
                 hitCount++;
                 if (hit.material) {
-                    color = hit.material->Kd; // Nur Materialfarbe
+                    color = hit.material->Kd.to_u8(); // Nur Materialfarbe
                 } else {
-                    color = Color3(1,0,1); // fallback: magenta für fehlendes Material
+                    color = Color3f(1,0,1).to_u8(); // fallback: magenta für fehlendes Material
                 }
             } else{
-                color = Color3(1,1,1); // Hintergrund
+                color = Color3f(1,1,1).to_u8(); // Hintergrund
             }
-            raw.push_back(color.r*255);
-            raw.push_back(color.g*255);
-            raw.push_back(color.b*255);
-        } 
+            raw.push_back(color.r);
+            raw.push_back(color.g);
+            raw.push_back(color.b);
+        }
     }
     std::cout << "Pixel mit Hit: " << hitCount << std::endl;
     save_image_as_png(raw, width, height);

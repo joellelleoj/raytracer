@@ -31,10 +31,10 @@ std::unordered_map<std::string, Material> MaterialLoader::loadMTL(const std::str
                 materials[current.name] = current;
             current = Material();
             current.name = tail;
-        } else if (type == "Ka" && floats.size() >= 3) current.Ka = Color3(floats[0], floats[1], floats[2]);
-        else if (type == "Kd" && floats.size() >= 3) current.Kd = Color3(floats[0], floats[1], floats[2]);
-        else if (type == "Ks" && floats.size() >= 3) current.Ks = Color3(floats[0], floats[1], floats[2]);
-        else if (type == "Tf" && floats.size() >= 3) current.Tf = Color3(floats[0], floats[1], floats[2]);
+        } else if (type == "Ka" && floats.size() >= 3) current.Ka = Color3f(floats[0], floats[1], floats[2]);
+        else if (type == "Kd" && floats.size() >= 3) current.Kd = Color3f(floats[0], floats[1], floats[2]);
+        else if (type == "Ks" && floats.size() >= 3) current.Ks = Color3f(floats[0], floats[1], floats[2]);
+        else if (type == "Tf" && floats.size() >= 3) current.Tf = Color3f(floats[0], floats[1], floats[2]);
         else if (type == "Ns" && !floats.empty()) current.Ns = floats[0];
         else if ((type == "d" || type == "Tr") && !floats.empty())
             current.d = (type == "Tr") ? (1.0f - floats[0]) : floats[0];
