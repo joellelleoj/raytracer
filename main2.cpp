@@ -22,7 +22,7 @@ int main() {
             std::cerr << "Fehler beim Laden von " << objPath << "\n";
             return 1;
         }
-        
+        scene.addLightsource(Point3(1000, 1000, 1000), 1000.0); // Beispiel-Lichtquelle
         scene.addObject(std::move(obj));
         scene.buildBVH();
 

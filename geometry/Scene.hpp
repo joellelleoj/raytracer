@@ -15,6 +15,7 @@ public:
     std::vector<std::unique_ptr<Object>> objects; 
     std::unique_ptr<BVH> root = nullptr;
     std::vector<Vertex> allVertices; // globales Vertex-Array für BVH
+    Point3 lightSource; // Beispiel-Lichtquelle, kann erweitert werden
 
     Scene() = default;
 
@@ -24,6 +25,11 @@ public:
 
     const std::vector<std::unique_ptr<Object>>& getObjects() const {
         return objects;
+    }
+
+    void addLightsource(const Point3& position, float intensity) {
+        lightSource = position;
+        // Hier könnte man auch eine Liste von Lichtquellen führen
     }
 
     void buildBVH() {
