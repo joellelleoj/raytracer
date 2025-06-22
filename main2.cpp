@@ -13,16 +13,16 @@ int main() {
         // Kamera initialisieren
         // Zentrum ungefähr:
         Point3 center(-324, 249, -327);
-        Camera* cam = Camera::getInstance(Point3(-324, 249, -317), Vector3(0, 0, -1), {1920,1080}, 60);
+        Camera* cam = Camera::getInstance(Point3(10, 10, 10), Vector3(-1, -1, -1), {1920,1080}, 60);
 
         // Lade das Couch-Objekt (inkl. zugehöriger .mtl falls im OBJ referenziert)
-        std::string objPath = "models/couch.obj";
+        std::string objPath = "../models/katana.obj";
         auto obj = OBJLoader::load(objPath);
         if (!obj) {
             std::cerr << "Fehler beim Laden von " << objPath << "\n";
             return 1;
         }
-
+        
         scene.addObject(std::move(obj));
         scene.buildBVH();
 
