@@ -20,15 +20,11 @@
 #include <stdexcept>
 #include <iostream>
 #include <iomanip>
+#include <filesystem>
 
 /**
  * @brief Einlader für Wavefront OBJ-Dateien.
- *
- * Vorgesehen für später:
- * - Gruppen (g, o)
- * - etc.
  */
-// müsste optimiert werden da es parser und loader ist -> logik trennen
 class OBJLoader {
 public:
     static std::unique_ptr<Object> load(const std::string& filepath);

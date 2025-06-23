@@ -13,6 +13,14 @@ struct Vector3 {
     Vector3() :  x(0), y(0), z(0) {}
     Vector3(double x, double y, double z) : x(x), y(y), z(z) {}
 
+        
+    // Get component by index (0=x, 1=y, 2=z)
+    double getComponent(int axis) const {
+        if (axis == 0) return x;
+        if (axis == 1) return y;
+        return z;
+    }
+
     // Addition zweier Vektoren
     Vector3 operator+(const Vector3& v) const {
         return Vector3(x + v.x, y + v.y, z + v.z);

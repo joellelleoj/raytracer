@@ -1,4 +1,3 @@
-C:/Users/wande/Projekte/graphicrenderer/build/CMakeFiles/raytracer.dir
-C:/Users/wande/Projekte/graphicrenderer/build/CMakeFiles/main2.dir
-C:/Users/wande/Projekte/graphicrenderer/build/CMakeFiles/ALL_BUILD.dir
-C:/Users/wande/Projekte/graphicrenderer/build/CMakeFiles/ZERO_CHECK.dir
+C:/Users/ejoel/ComputerGrafik/Project/graphicrenderer/build/CMakeFiles/raytracer.dir
+C:/Users/ejoel/ComputerGrafik/Project/graphicrenderer/build/CMakeFiles/edit_cache.dir
+C:/Users/ejoel/ComputerGrafik/Project/graphicrenderer/build/CMakeFiles/rebuild_cache.dir

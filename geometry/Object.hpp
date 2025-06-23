@@ -10,7 +10,13 @@
 #include "../material/Material.hpp"
 #include <unordered_map>
 #include <optional>
-
+#include <map>
+#include <string>
+#include "../math/Vector3.hpp"
+#include "../math/Normal.hpp"
+#include <algorithm>
+#include <stdexcept>
+#include <iostream> 
 
 /**
  * @brief Repräsentiert ein Objekt als Indexed Triangle Mesh
@@ -19,15 +25,10 @@ class Object {
 private:
     std::vector<Vertex> vertices;
     std::vector<Triangle> triangles;
+    std::string name = "Untitled";
 
-
-    // for later, needs to be optimized
-    std::vector<std::string> triangleMaterialNames; // Maps triangle index → material name
     std::unordered_map<std::string, Material> materials;
-
-    // for debugging obj
-    size_t originalPositionCount = 0;
-    size_t originalNormalCount = 0;
+    std::vector<std::string> triangleMaterialNames;
 
 public:
     // Getters
@@ -40,7 +41,7 @@ public:
 
     // Geometrie (in vektor-datenstruktur) hinzugügen
     size_t addVertex(const Vertex& v);
-    void addTriangle(size_t i0, size_t i1, size_t i2);
+    void addTriangle(size_t i0, size_t i1, size_t i2, unsigned int smoothingGroup);
 
     /**
      * @brief Gibt eine Kante eines Dreiecks zurück
@@ -57,33 +58,15 @@ public:
     /**
      * @brief Berechnet die Vertex-Normalen aus den Flächennormalen
      * right-hand rule and counterclockwise vertex winding
-     * @param smooth Wenn true, werden die Normalen normiert (phong shading), sonst flat shading
      */
-    void computeVertexNormals(bool smooth = true);
+    void computeVertexNormals();
 
 
-
-
-
-
-
-    // Ray-Triangle-Intersection über alle Dreiecke
-    // nicht fertig and calculation(s) should probably be put into a different package
-    bool intersect(const Ray& ray, HitInfo& hit) const;
-
-    std::optional<Point3> hitTriangle(const Ray &ray, const Triangle &tri, const std::vector<Vertex> &vertices) const;
-
-    // for later
-    void setMaterial(size_t triangleIndex, const std::string& name);
-    const Material* getMaterialForTriangle(size_t triangleIndex) const;
-    void addMaterial(const Material& mat);
-
-
-    // for debuging obj
-    void setOriginalCounts(size_t posCount, size_t normCount);
-    size_t getOriginalPositionCount() const;
-    size_t getOriginalNormalCount() const;
-    bool validate() const;
+    void setMaterial(size_t triangleIndex, const std::string& name); // Assigns a material by name to a specific triangle
+    const Material* getMaterialForTriangle(size_t triangleIndex) const; // Retrieves the Material associated with a specific triangle
+    void addMaterial(const Material& mat); // Adds a Material definition to the object's material library
+    void setName(const std::string &newName);
+    const std::string &getName() const;
 };
 
 #endif

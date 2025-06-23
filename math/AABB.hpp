@@ -1,9 +1,12 @@
-#pragma once
+#ifndef AABB_HPP
+#define AABB_HPP
+
 #include "Vector3.hpp"
 #include "Point3.hpp"
 #include "Ray.hpp"
 #include <algorithm>
 #include <cfloat>
+#include <limits>
 
 /**
  * @brief Axis-Aligned Bounding Box (AABB) für 3D-Geometrie.
@@ -12,13 +15,17 @@
  * für Bounding-Volume-Hierarchien, Kollisionsabfragen und Raytracing verwendet werden.
  */
 struct AABB {
-    Vector3 min; // Minimaler Eckpunkt der Box
-    Vector3 max; // Maximaler Eckpunkt der Box
+    Point3 min; // Minimaler Eckpunkt der Box
+    Point3 max; // Maximaler Eckpunkt der Box
 
-    AABB() {
-        min = Vector3(DBL_MAX, DBL_MAX, DBL_MAX);
-        max = Vector3(-DBL_MAX, -DBL_MAX, -DBL_MAX);
-    }
+    AABB() :
+        min(std::numeric_limits<double>::max(), std::numeric_limits<double>::max(), std::numeric_limits<double>::max()),
+        max(std::numeric_limits<double>::lowest(), std::numeric_limits<double>::lowest(), std::numeric_limits<double>::lowest())
+    {}
+
+
+    // Parameterized constructor.
+    AABB(const Point3& pMin, const Point3& pMax) : min(pMin), max(pMax) {}
 
     /**
      * @brief Erweitert die Box so, dass der Punkt enthalten ist.
@@ -35,20 +42,6 @@ struct AABB {
     }
 
     /**
-     * @brief Erweitert die Box so, dass der Vektor enthalten ist.
-     * @param v Vektor, der eingeschlossen werden soll.
-     */
-    void expand(const Vector3& v) {
-        min.x = std::min(min.x, v.x);
-        min.y = std::min(min.y, v.y);
-        min.z = std::min(min.z, v.z);
-
-        max.x = std::max(max.x, v.x);
-        max.y = std::max(max.y, v.y);
-        max.z = std::max(max.z, v.z);
-    }
-
-    /**
      * @brief Erweitert die Box so, dass eine weitere Box enthalten ist.
      * @param box Weitere AABB, die eingeschlossen werden soll.
      */
@@ -57,45 +50,51 @@ struct AABB {
         expand(box.max);
     }
 
-    /**
-     * @brief Gibt die X-Koordinate des Box-Zentrums zurück.
-     * @return Mittelpunkt in X-Richtung.
-     */
-    double centerX() const {
-        return (max.x + min.x) / 2.0;
+
+
+    Point3 center() const {
+        return (min + max) * 0.5; 
+    }
+
+    int longestAxis() const {
+        Vector3 diagonal = max - min; // Requires Point3 - Point3 to return Vector3
+        if (diagonal.x > diagonal.y && diagonal.x > diagonal.z) {
+            return 0; // X-axis is longest
+        } else if (diagonal.y > diagonal.z) {
+            return 1; // Y-axis is longest
+        } else {
+            return 2; // Z-axis is longest
+        }
     }
 
     /**
-     * @brief Prüft, ob ein Strahl die Box schneidet.
-     * @param ray Der zu prüfende Strahl.
-     * @return true, wenn der Strahl die Box trifft, sonst false.
+     * @brief Tests if a ray intersects the AABB and returns the entry and exit t-values.
+     * Implements the optimized Slab Method for AABB intersection.
+     * @param ray The ray to test.
+     * @param t_enter Reference to store the smaller (entry) t-value of intersection.
+     * @param t_exit Reference to store the larger (exit) t-value of intersection.
+     * @return True if the ray intersects the box, false otherwise.
+     * The intersection is considered valid only if t_exit > 0.
      */
-    bool intersect(const Ray& ray) const {
-        double tmin = -std::numeric_limits<double>::infinity();
-        double tmax = std::numeric_limits<double>::infinity();
+    bool intersect(const Ray& ray, double& t_enter, double& t_exit) const {
+        t_enter = 0.0;
+        t_exit = std::numeric_limits<double>::max();
 
-        // Für jede Achse prüfen
         for (int i = 0; i < 3; ++i) {
-            double origin, dir, minB, maxB;
-            if (i == 0) { origin = ray.origin.x; dir = ray.direction.x; minB = min.x; maxB = max.x; }
-            if (i == 1) { origin = ray.origin.y; dir = ray.direction.y; minB = min.y; maxB = max.y; }
-            if (i == 2) { origin = ray.origin.z; dir = ray.direction.z; minB = min.z; maxB = max.z; }
+            double invD = 1.0 / ray.direction.getComponent(i);            
+            double t0 = (min.getComponent(i) - ray.origin.getComponent(i)) * invD;
+            double t1 = (max.getComponent(i) - ray.origin.getComponent(i)) * invD;
 
-            if (std::abs(dir) < 1e-8) {
-                // Ray ist parallel zur Achse
-                if (origin < minB || origin > maxB)
-                    return false;
-            } else {
-                double invD = 1.0 / dir;
-                double t0 = (minB - origin) * invD;
-                double t1 = (maxB - origin) * invD;
-                if (t0 > t1) std::swap(t0, t1);
-                tmin = std::max(tmin, t0);
-                tmax = std::min(tmax, t1);
-                if (tmax < tmin)
-                    return false;
-            }
+            if (invD < 0.0) std::swap(t0, t1);
+
+            t_enter = std::max(t0, t_enter);
+            t_exit = std::min(t1, t_exit);
+
+            if (t_enter > t_exit) return false;
         }
-        return tmax >= std::max(0.0, tmin);
+        
+        return t_exit > 0;
     }
 };
+
+#endif

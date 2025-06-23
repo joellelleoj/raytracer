@@ -4,7 +4,11 @@
 #include <cstdint>
 #include <iostream>
 #include <algorithm>
+#include <cmath>
 
+/**
+ * @brief Represents an 8-bit unsigned integer color (0-255 per channel).
+ */
 struct Color3u8 {
     uint8_t r, g, b;
 
@@ -12,16 +16,20 @@ struct Color3u8 {
     Color3u8(uint8_t red, uint8_t green, uint8_t blue) : r(red), g(green), b(blue) {}
 
     friend std::ostream& operator<<(std::ostream& os, const Color3u8& c) {
-        return os << "Color3u8(" << int(c.r) << ", " << int(c.g) << ", " << int(c.b) << ")";
+        return os << "Color3u8(" << static_cast<int>(c.r) << ", " << static_cast<int>(c.g) << ", " << static_cast<int>(c.b) << ")";
     }
 };
 
+/**
+ * @brief Represents a floating-point color (0.0-1.0 per channel).
+ */
 struct Color3f {
     float r, g, b;
 
     Color3f() : r(0), g(0), b(0) {}
     Color3f(float red, float green, float blue)
         : r(clamp(red)), g(clamp(green)), b(clamp(blue)) {}
+
 
     static float clamp(float x) {
         return std::max(0.0f, std::min(1.0f, x));

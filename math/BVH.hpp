@@ -1,23 +1,30 @@
-#pragma once
+#ifndef BVH_HPP
+#define BVH_HPP
+
 #include "AABB.hpp"
 #include "Ray.hpp" 
 #include "HitInfo.hpp" 
-#include "../geometry/Triangle.hpp"
-#include "../geometry/Vertex.hpp"
-#include <vector>
+#include "../geometry/Triangle.hpp" 
+#include "../geometry/Vertex.hpp" 
+#include "../geometry/Object.hpp"
+#include <vector> 
 #include <memory>
 #include <optional>
+#include <algorithm>
+#include <limits>
+#include <iostream>
 
-#define MAX_TRIANGLES 8
+#define MAX_TRIANGLES_IN_LEAF 8
 
 struct BVH {
-    AABB box;
-    std::unique_ptr<BVH> left;
-    std::unique_ptr<BVH> right;
-    std::vector<Triangle> triangles;
+    AABB box;                            
+    std::unique_ptr<BVH> left = nullptr; 
+    std::unique_ptr<BVH> right = nullptr;
+    std::vector<Triangle> triangles; 
 
-    BVH() : box(AABB()) {}
-    BVH(const std::vector<Triangle>& tri) : box(AABB()), triangles(tri) {}
+
+    BVH() = default;
+    BVH(const std::vector<Triangle>& tri) : triangles(tri) {}
     BVH(const AABB& b) : box(b) {}
     BVH(const AABB& b, const std::vector<Triangle>& tri) : box(b), triangles(tri) {}
 
@@ -29,31 +36,55 @@ struct BVH {
             nodeBox.expand(verts[tri.i2].position);
         }
 
-        if (tris.size() <= MAX_TRIANGLES) {
+        if (tris.empty()) {
+            return nullptr;
+        }
+        if (tris.size() <= MAX_TRIANGLES_IN_LEAF) {
             return std::make_unique<BVH>(nodeBox, tris);
         }
 
-        // Split nach X-Mittelwert
-        double splitPos = nodeBox.centerX();
+        int axis = nodeBox.longestAxis();
+        double splitPos = nodeBox.center().getComponent(axis);
 
         std::vector<Triangle> leftTris, rightTris;
         for (const auto& tri : tris) {
-            double centerX =
-                (verts[tri.i0].position.x +
-                 verts[tri.i1].position.x +
-                 verts[tri.i2].position.x) / 3.0;
+            double centroidCoord = (verts[tri.i0].position.getComponent(axis) +
+                                    verts[tri.i1].position.getComponent(axis) +
+                                    verts[tri.i2].position.getComponent(axis)) / 3.0;
 
-            if (centerX < splitPos)
+            if (centroidCoord < splitPos) {
                 leftTris.push_back(tri);
-            else
+            } else {
                 rightTris.push_back(tri);
+            }
         }
 
         // Fallback, falls alle auf einer Seite landen
         if (leftTris.empty() || rightTris.empty()) {
-            size_t mid = tris.size() / 2;
-            leftTris.assign(tris.begin(), tris.begin() + mid);
-            rightTris.assign(tris.begin() + mid, tris.end());
+            leftTris.clear();
+            rightTris.clear();
+            
+            std::vector<Triangle> sortedTris = tris;
+            std::sort(sortedTris.begin(), sortedTris.end(), [&](const Triangle& a, const Triangle& b) {
+                double centroidA = (verts[a.i0].position.getComponent(axis) + verts[a.i1].position.getComponent(axis) + verts[a.i2].position.getComponent(axis)) / 3.0;
+                double centroidB = (verts[b.i0].position.getComponent(axis) + verts[b.i1].position.getComponent(axis) + verts[b.i2].position.getComponent(axis)) / 3.0;
+                return centroidA < centroidB;
+            });
+
+            size_t mid = sortedTris.size() / 2;
+            leftTris.assign(sortedTris.begin(), sortedTris.begin() + mid);
+            rightTris.assign(sortedTris.begin() + mid, sortedTris.end());
+
+            if (leftTris.empty() && !rightTris.empty()) {
+                leftTris.push_back(rightTris.back());
+                rightTris.pop_back();
+            } else if (rightTris.empty() && !leftTris.empty()) {
+                rightTris.push_back(leftTris.back());
+                leftTris.pop_back();
+            }
+            if (leftTris.empty() || rightTris.empty()) {
+                return std::make_unique<BVH>(nodeBox, tris);
+            }
         }
 
         auto node = std::make_unique<BVH>();
@@ -63,65 +94,102 @@ struct BVH {
         return node;
     }
 
-    std::optional<Point3> hitTriangle(const Ray& ray, const Triangle& tri, const std::vector<Vertex>& verts) const {
-        const auto& v0 = verts[tri.i0].position;
-        const auto& v1 = verts[tri.i1].position;
-        const auto& v2 = verts[tri.i2].position;
+private:
+    bool intersectTriangle(const Ray& ray, const Triangle& tri, const std::vector<Vertex>& verts, HitInfo& hit) const {
+        const Point3& v0 = verts[tri.i0].position;
+        const Point3& v1 = verts[tri.i1].position;
+        const Point3& v2 = verts[tri.i2].position;
 
         Vector3 edge1 = v1 - v0;
         Vector3 edge2 = v2 - v0;
-        Vector3 h = ray.direction.cross(edge2);
-        double a = edge1.dot(h);
+        Vector3 pvec = ray.direction.cross(edge2);
+        double det = edge1.dot(pvec);
 
-        if (std::abs(a) < 1e-8) return std::nullopt; // Ray parallel zum Dreieck
+        if (std::abs(det) < 1e-8) return false;  // Ray parallel zum Dreieck
 
-        double f = 1.0 / a;
-        Vector3 s = ray.origin - v0;
-        double u = f * s.dot(h);
-        if (u < 0.0 || u > 1.0) return std::nullopt;
+        double invDet = 1.0 / det;
+        Vector3 tvec = ray.origin - v0; 
+        double u = tvec.dot(pvec) * invDet;
+        if (u < 0.0 || u > 1.0) return false;
 
-        Vector3 q = s.cross(edge1);
-        double v = f * ray.direction.dot(q);
-        if (v < 0.0 || u + v > 1.0) return std::nullopt;
+        Vector3 qvec = tvec.cross(edge1); 
+        double v = ray.direction.dot(qvec) * invDet;
+        if (v < 0.0 || u + v > 1.0) return false;
 
-        double t = f * edge2.dot(q);
-        if (t > 1e-8) { // Schnittpunkt vor dem Ray-Start
-            return ray.origin + ray.direction * t;
-        }
-        return std::optional<Point3>(ray.origin + ray.direction * t);
+        double t = edge2.dot(qvec) * invDet;
+        if (t < 1e-8 || t >= hit.distance) return false;
+
+        // Valid hit: Populate HitInfo
+        hit.position = ray.at(t);
+        hit.distance = t;
+        hit.hit = true;
+
+        // Flat shading normal: Use triangle face normal
+        hit.normal = Normal((edge1.cross(edge2)).normalized());
+
+        // Interpolate UV coordinates
+        const Vector2& uv0 = verts[tri.i0].texcoord;
+        const Vector2& uv1 = verts[tri.i1].texcoord;
+        const Vector2& uv2 = verts[tri.i2].texcoord;
+        hit.uv = uv0 * (1.0 - u - v) + uv1 * u + uv2 * v;
+
+        // Store references to the original object and triangle index for material lookup
+        hit.object = tri.parentObject;
+        hit.originalTriangleIndex = tri.originalObjectTriangleIndex;
+
+        return true;
     }
 
-     bool intersect(const Ray& ray, const std::vector<Vertex>& verts, HitInfo& hit) const {
-        // Prüfe, ob Ray die Box trifft
-        if (!box.intersect(ray)) {
-            //std::cerr << "[BVH] Ray does not intersect bounding box.\n";
+public:
+    bool intersect(const Ray& ray, const std::vector<Vertex>& verts, HitInfo& hit) const {
+        double t_enter_box, t_exit_box;
+        if (!box.intersect(ray, t_enter_box, t_exit_box)) {
             return false;
         }
 
-        // std::cout << "[BVH] Ray intersects bounding box: " << box.min << " to " << box.max << "\n";
+        if (t_enter_box >= hit.distance && hit.distance != std::numeric_limits<double>::max()) {
+            return false;
+        }
 
-        bool found = false;
         if (!left && !right) {
-            // Blatt: Teste alle Dreiecke
+            bool foundCloser = false;
             for (const auto& tri : triangles) {
-                auto p = hitTriangle(ray, tri, verts);
-                if (p) {
-                    double dist = (ray.origin - *p).length();
-                    if (dist < hit.distance) {
-                        hit.position = *p;
-                        hit.distance = dist;
-                        hit.hit = true;
-                        found = true;
-                    }
+                if (intersectTriangle(ray, tri, verts, hit)) {
+                    foundCloser = true;
                 }
             }
-        } else {
-            // Rekursiv Kinder prüfen
-            if (left)  found |= left->intersect(ray, verts, hit);
-            if (right) found |= right->intersect(ray, verts, hit);
+            return foundCloser; 
         }
-        return found;
+        else {
+            double t_left_child_enter = std::numeric_limits<double>::max();
+            double t_right_child_enter = std::numeric_limits<double>::max();
+
+            bool hit_left_box = (left) ? left->box.intersect(ray, t_left_child_enter, t_exit_box) : false;
+            bool hit_right_box = (right) ? right->box.intersect(ray, t_right_child_enter, t_exit_box) : false;
+
+            bool hit_something = false;
+
+            if (hit_left_box && hit_right_box) {
+                if (t_left_child_enter < t_right_child_enter) {
+                    hit_something |= left->intersect(ray, verts, hit);
+                    if (t_right_child_enter < hit.distance) {
+                        hit_something |= right->intersect(ray, verts, hit);
+                    }
+                } else {
+                    hit_something |= right->intersect(ray, verts, hit);
+                    if (t_left_child_enter < hit.distance) {
+                        hit_something |= left->intersect(ray, verts, hit);
+                    }
+                }
+            } else if (hit_left_box) {
+                hit_something |= left->intersect(ray, verts, hit);
+            } else if (hit_right_box) {
+                hit_something |= right->intersect(ray, verts, hit);
+            }
+            
+            return hit_something;
+        }
     }
 };
 
-
+#endif

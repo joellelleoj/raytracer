@@ -15,7 +15,7 @@ Camera::Camera(Point3 p, Vector3 v, const std::array<int, 2>& pixelcount, int pi
     }
     screen_center = eye + view * distance;  // Annahme: screen_center ist direkt vor der Kamera
     pixel_horizontal = view.cross(Vector3(0, 1, 0)).normalized() * pixeldensity;
-    pixel_vertical = pixel_horizontal.cross(view).normalized() * pixeldensity;
+    pixel_vertical = pixel_horizontal.cross(view.flip()).normalized() * pixeldensity;
 }
 
 // Singleton-Zugriff

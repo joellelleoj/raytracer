@@ -33,33 +33,36 @@ public:
     }
 
     void buildBVH() {
-        std::vector<Triangle> allTriangles;
-        allVertices.clear();
+    std::vector<Triangle> allTriangles;
+    allVertices.clear();
 
-        size_t vertexOffset = 0;
-        for (const auto& obj : objects) {
-            const auto& verts = obj->getVertices();
-            const auto& tris = obj->getTriangles();
+    size_t vertexOffset = 0;
+    for (const auto& obj_ptr : objects) {
+        const auto& verts = obj_ptr->getVertices();
+        const auto& tris = obj_ptr->getTriangles();
 
-            // Füge Vertices hinzu
-            allVertices.insert(allVertices.end(), verts.begin(), verts.end());
+        // Füge Vertices hinzu
+        allVertices.insert(allVertices.end(), verts.begin(), verts.end());
 
-            // Triangle-Indizes anpassen (wegen globalem Vertex-Array)
-            for (const auto& tri : tris) {
-                Triangle t = tri;
-                t.i0 += vertexOffset;
-                t.i1 += vertexOffset;
-                t.i2 += vertexOffset;
-                allTriangles.push_back(t);
-            }
-
-            vertexOffset += verts.size();
+        // Triangle-Indizes anpassen (wegen globalem Vertex-Array)
+        for (size_t localTriIdx = 0; localTriIdx < tris.size(); ++localTriIdx) {
+            const Triangle& originalTri = tris[localTriIdx];
+            Triangle t(originalTri.i0 + vertexOffset,
+                       originalTri.i1 + vertexOffset,
+                       originalTri.i2 + vertexOffset,
+                       originalTri.smoothingGroup,
+                       obj_ptr.get(),
+                       localTriIdx);
+            allTriangles.push_back(t);
         }
 
-        // BVH bauen
-        root = BVH::buildBVH(allTriangles, allVertices);
+        vertexOffset += verts.size();
     }
 
+    // BVH bauen
+    root = BVH::buildBVH(allTriangles, allVertices);
+    std::cout << "[Scene] BVH built with " << allTriangles.size() << " triangles.\n"; // Debug print
+}
     // Ray-Szene-Intersection: gibt true zurück, wenn ein Objekt getroffen wurde
     bool intersect(const Ray& ray, HitInfo& hit) const {
         if (!root) return false;

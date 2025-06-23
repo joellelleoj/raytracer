@@ -14,6 +14,13 @@ struct Point3 {
     Point3() : x(0), y(0), z(0) {}
     Point3(double x, double y, double z) : x(x), y(y), z(z) {}
 
+    // Get component by index (0=x, 1=y, 2=z)
+    double getComponent(int axis) const {
+        if (axis == 0) return x;
+        if (axis == 1) return y;
+        return z;
+    }
+
     // Vektor von Punkt p zu Punkt this
     Vector3 operator-(const Point3& p) const {
         return Vector3(x - p.x, y - p.y, z - p.z);
@@ -44,6 +51,14 @@ struct Point3 {
     bool isFinite() const {
         return std::isfinite(x) && std::isfinite(y) && std::isfinite(z);
     }    
+
+    Point3 operator+(const Point3& p) const {
+        return Point3(x + p.x, y + p.y, z + p.z);
+    }
+
+    Point3 operator*(double scalar) const {
+        return Point3(x * scalar, y * scalar, z * scalar);
+    }
 
 };
 
