@@ -67,6 +67,7 @@ public:
     void addMaterial(const Material& mat); // Adds a Material definition to the object's material library
     void setName(const std::string &newName);
     const std::string &getName() const;
+    void computeTangentsAndBitangents();
 };
 
 #endif

@@ -60,6 +60,10 @@ struct Point3 {
         return Point3(x * scalar, y * scalar, z * scalar);
     }
 
+    Point3 operator-(const Vector3& v) const {
+        return Point3(x - v.x, y - v.y, z - v.z);
+    }
+
 };
 
 inline std::ostream& operator<<(std::ostream& os, const Point3& p) {

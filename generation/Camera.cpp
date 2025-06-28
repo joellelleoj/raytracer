@@ -5,24 +5,31 @@
 Camera* Camera::instance = nullptr;
 
 // Privater Konstruktor
-Camera::Camera(Point3 p, Vector3 v, const std::array<int, 2>& pixelcount, int pixeldensity)
+Camera::Camera(Point3 p, Vector3 v, Vector3 up, const std::array<int, 2>& pixelcount, int pixeldensity)
     : eye(p), view(v.normalized()), width_pixels(pixelcount[0]), height_pixels(pixelcount[1]), pixelsize(1.0 / pixeldensity) {
-    // Berechnung der Screen-Eigenschaften
+    
     if (width_pixels >= height_pixels){
         distance = 1.2 * width_pixels * pixeldensity;
     } else{
         distance = 1.2 * height_pixels * pixeldensity;
     }
-    screen_center = eye + view * distance;  // Annahme: screen_center ist direkt vor der Kamera
-    pixel_horizontal = view.cross(Vector3(0, 1, 0)).normalized() * pixeldensity;
-    pixel_vertical = pixel_horizontal.cross(view.flip()).normalized() * pixeldensity;
+    
+    // Create a stable coordinate system for the camera
+    Vector3 w = view.flip().normalized(); // z-axis for camera
+    Vector3 u = up.cross(w).normalized(); // x-axis for camera
+    Vector3 v_cam = w.cross(u);           // y-axis for camera
+
+    screen_center = eye + view * distance;
+    pixel_horizontal = u * pixelsize;
+    pixel_vertical = v_cam * pixelsize;
 }
 
 // Singleton-Zugriff
-Camera* Camera::getInstance(Point3 p, Vector3 v, const std::array<int, 2>& pixelcount, int pixeldensity) {
-    if (!instance) {
-        instance = new Camera(p, v, pixelcount, pixeldensity);
+Camera* Camera::getInstance(Point3 p, Vector3 v, Vector3 up, const std::array<int, 2>& pixelcount, int pixeldensity) {
+    if (instance) {
+        destroy(); // Destroy old instance if it exists to create a new one
     }
+    instance = new Camera(p, v, up, pixelcount, pixeldensity);
     return instance;
 }
 

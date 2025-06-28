@@ -27,7 +27,7 @@
  */
 class OBJLoader {
 public:
-    static std::unique_ptr<Object> load(const std::string& filepath);
+    static std::unique_ptr<Object> load(const std::string& filepath, const std::string& basePath = "");
 };
 
 #endif

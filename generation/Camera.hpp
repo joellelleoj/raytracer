@@ -20,14 +20,14 @@ private:
     Point3 screen_center;
 
     // Konstruktor privat – niemand kann `new Camera()` machen
-    Camera(Point3 p, Vector3 v, const std::array<int, 2>& pixelcount, int pixeldensity);
+    Camera(Point3 p, Vector3 v, Vector3 up, const std::array<int, 2>& pixelcount, int pixeldensity);
 
     // Kein Kopieren oder Zuweisen
     Camera(const Camera&) = delete;
     Camera& operator=(const Camera&) = delete;
 
 public:
-    static Camera* getInstance(Point3 p, Vector3 v, const std::array<int, 2>& pixelcount, int pixeldensity);
+    static Camera* getInstance(Point3 p, Vector3 v, Vector3 up, const std::array<int, 2>& pixelcount, int pixeldensity);
     static void destroy();
 
     Point3 get_pixel(int x, int y) const;

@@ -12,22 +12,20 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/generation
 )
 
-
-# Gather source files
-file(GLOB_RECURSE SOURCES
-    "material/*.cpp"
-    "geometry/*.cpp"
-    "math/*.cpp"
-    "parser/*.cpp"
-    "main.cpp"
-    "generation/*.cpp"
+# Explicitly list all your source files here. This is more reliable than GLOB.
+set(RAYTRACER_SOURCES
+    main.cpp
+    geometry/Object.cpp
+    generation/Camera.cpp
+    generation/Generation.cpp
+    generation/stb_image_impl.cpp  # <-- The crucial addition
+    generation/stb_image_write_impl.cpp
+    parser/MaterialLoader.cpp
+    parser/OBJLoader.cpp
 )
 
-# Exclude includes from compile list if needed
-list(FILTER SOURCES EXCLUDE REGEX ".*include/.*")
-
-# 🔧 Compile all .cpp files
-add_executable(raytracer ${SOURCES})
+# 🔧 Compile all the listed source files into the executable
+add_executable(raytracer ${RAYTRACER_SOURCES})
 
 # For Windows secure CRT warnings
 if(WIN32)

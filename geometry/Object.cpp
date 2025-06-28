@@ -111,15 +111,20 @@ void Object::setMaterial(size_t triangleIndex, const std::string& name) {
 
 const Material* Object::getMaterialForTriangle(size_t triangleIndex) const {
     if (triangleIndex >= triangleMaterialNames.size() || triangleMaterialNames[triangleIndex].empty()) {
-        std::cerr << "[Object] Warning: No material name for triangle index " << triangleIndex << " or index out of bounds.\n";
         return nullptr;
     }
+
     const std::string& name = triangleMaterialNames[triangleIndex];
     auto it = materials.find(name);
+
     if (it != materials.end()) {
-        return &it->second;
+        return &it->second; 
     } else {
-        std::cerr << "[Object] Error: Material '" << name << "' (for triangle " << triangleIndex << ") not found in object's material map.\n";
+        std::cerr << "[Object] Error: Material '" << name << "' (for triangle " << triangleIndex << ") not found in object's material map." << std::endl;
+        std::cerr << "         Available materials are: " << std::endl;
+        for(const auto& pair : materials) {
+            std::cerr << "           - '" << pair.first << "'" << std::endl;
+        }
         return nullptr;
     }
 }
@@ -138,4 +143,51 @@ void Object::setName(const std::string& newName) {
 
 const std::string& Object::getName() const {
     return name;
+}
+
+// Add this new function inside your Object class in Object.cpp
+void Object::computeTangentsAndBitangents() {
+    for (auto& tri : triangles) {
+        // Get vertices of the triangle
+        Vertex& v0 = vertices[tri.i0];
+        Vertex& v1 = vertices[tri.i1];
+        Vertex& v2 = vertices[tri.i2];
+
+        // Edges of the triangle in world space
+        Vector3 edge1 = v1.position - v0.position;
+        Vector3 edge2 = v2.position - v0.position;
+
+        // Edges of the triangle in UV space
+        Vector2 deltaUV1 = v1.texcoord - v0.texcoord;
+        Vector2 deltaUV2 = v2.texcoord - v0.texcoord;
+
+        float f = 1.0f / (deltaUV1.u * deltaUV2.v - deltaUV2.u * deltaUV1.v);
+
+        Vector3 tangent, bitangent;
+
+        tangent.x = f * (deltaUV2.v * edge1.x - deltaUV1.v * edge2.x);
+        tangent.y = f * (deltaUV2.v * edge1.y - deltaUV1.v * edge2.y);
+        tangent.z = f * (deltaUV2.v * edge1.z - deltaUV1.v * edge2.z);
+        tangent = tangent.normalized();
+
+        bitangent.x = f * (-deltaUV2.u * edge1.x + deltaUV1.u * edge2.x);
+        bitangent.y = f * (-deltaUV2.u * edge1.y + deltaUV1.u * edge2.y);
+        bitangent.z = f * (-deltaUV2.u * edge1.z + deltaUV1.u * edge2.z);
+        bitangent = bitangent.normalized();
+        
+        // Add to vertices. For shared vertices, this will average them.
+        v0.tangent += tangent;
+        v1.tangent += tangent;
+        v2.tangent += tangent;
+
+        v0.bitangent += bitangent;
+        v1.bitangent += bitangent;
+        v2.bitangent += bitangent;
+    }
+
+    // Normalize all the vertex tangents and bitangents
+    for (auto& vert : vertices) {
+        vert.tangent = vert.tangent.normalized();
+        vert.bitangent = vert.bitangent.normalized();
+    }
 }

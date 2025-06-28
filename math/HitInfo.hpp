@@ -5,7 +5,9 @@
 #include "Normal.hpp"
 #include "../material/Material.hpp"
 #include "Vector2.hpp"
+#include "Ray.hpp"
 
+struct Ray; 
 struct Object;
 
 /**
@@ -20,7 +22,7 @@ struct HitInfo {
     bool hit = false;            // true, wenn ein Treffer stattgefunden hat
     const Material* material = nullptr;
     size_t originalTriangleIndex = std::numeric_limits<size_t>::max(); // Index of the hit triangle within its original object
-
+    const Ray* ray = nullptr; 
     HitInfo() = default;
     
     // Liefert true, wenn gültiger Treffer 

@@ -2,70 +2,146 @@
 #include <filesystem>
 #include <iostream>
 #include "stb_image_write.hpp" 
+#include "../math/Ray.hpp" // Now we can include the full Ray definition
 
-Color3f calculateShadedColor(const Ray& ray, const HitInfo& hit, const Scene* scene) {
-    if (!hit.object || hit.originalTriangleIndex == static_cast<size_t>(-1)) {
-        return Color3f(1, 0, 1);
+
+#define MAX_RECURSION_DEPTH 5
+
+Color3f calculateDirectShading(const HitInfo& hit, const Scene* scene) {
+    Color3f directColor(0.0f, 0.0f, 0.0f);
+    const Material& mat = *hit.material;
+    
+    Color3f diffuseColor = mat.Kd;
+    const Texture* diffuseTexture = scene->getTexture(mat.map_Kd_path);
+    if (diffuseTexture) {
+        diffuseColor = diffuseTexture->getColor(hit.uv.u, hit.uv.v);
+    }
+    
+    Color3f specularColor = mat.Ks;
+    const Texture* specularTexture = scene->getTexture(mat.map_Ks_path);
+    if (specularTexture) {
+        specularColor = specularTexture->getColor(hit.uv.u, hit.uv.v);
     }
 
-    const Material* material = hit.object->getMaterialForTriangle(hit.originalTriangleIndex);
-    if (!material) {
-        return Color3f(1, 0, 1); // fallback: magenta for missing material
-    }
-
-    Color3f finalColor(0, 0, 0); 
-
-    const Material& mat = *material;
+    Vector3 surfaceNormalVec = hit.normal.asVector();
+    const Texture* normalMap = scene->getTexture(mat.map_bump_path);
+    if (normalMap) {
+        Color3f normalMapColor = normalMap->getColor(hit.uv.u, hit.uv.v);
+        Vector3 tangentSpaceNormal = Vector3(normalMapColor.r * 2.0 - 1.0, normalMapColor.g * 2.0 - 1.0, normalMapColor.b * 2.0 - 1.0).normalized();
+        const Vertex& v0 = hit.object->getVertices()[hit.object->getTriangles()[hit.originalTriangleIndex].i0];
+        Vector3 T = v0.tangent.normalized();
+        Vector3 N = hit.normal.asVector();
+        T = (T - N * N.dot(T)).normalized();
+        Vector3 B = N.cross(T);
+        surfaceNormalVec = (T * tangentSpaceNormal.x + B * tangentSpaceNormal.y + N * tangentSpaceNormal.z).normalized();
+    }  
 
     Color3f ambientLight = Color3f(0.1f, 0.1f, 0.1f);
-    finalColor.r += mat.Ka.r * ambientLight.r;
-    finalColor.g += mat.Ka.g * ambientLight.g;
-    finalColor.b += mat.Ka.b * ambientLight.b;
+    directColor.r += diffuseColor.r * ambientLight.r;
+    directColor.g += diffuseColor.g * ambientLight.g;
+    directColor.b += diffuseColor.b * ambientLight.b;
 
-    if (scene->lightSource.isFinite()) {
-        Vector3 lightDir = (scene->lightSource - hit.position).normalized();
-        Vector3 surfaceNormalVec = hit.normal.asVector();
+    for (const auto& light : scene->lights) {
+        Vector3 lightDir = (light.position - hit.position);
+        double lightDistance = lightDir.length();
+        lightDir = lightDir.normalized();
+        
+        Ray shadowRay(hit.position + surfaceNormalVec * 1e-4, lightDir);
+        HitInfo shadowHit;
+        if (scene->intersect(shadowRay, shadowHit) && shadowHit.distance < lightDistance) {
+            continue;
+        }
+
+        float attenuation = light.intensity / (lightDistance * lightDistance);
+
         double diffuseFactor = std::max(0.0, surfaceNormalVec.dot(lightDir));
+        directColor.r += diffuseColor.r * diffuseFactor * attenuation;
+        directColor.g += diffuseColor.g * diffuseFactor * attenuation;
+        directColor.b += diffuseColor.b * diffuseFactor * attenuation;
 
-        finalColor.r += mat.Kd.r * diffuseFactor;
-        finalColor.g += mat.Kd.g * diffuseFactor;
-        finalColor.b += mat.Kd.b * diffuseFactor;
-    } else {
-    }
-
-    if (scene->lightSource.isFinite()) {
-        Vector3 viewDir = (ray.origin - hit.position).normalized(); 
-        Vector3 lightDir = (scene->lightSource - hit.position).normalized();
-        Vector3 surfaceNormalVec = hit.normal.asVector();
-
+        // --- FIX: Use -> to access members of the ray pointer ---
+        Vector3 viewDir = (hit.ray->origin - hit.position).normalized(); 
         Vector3 reflectionVector = (surfaceNormalVec * (2.0 * surfaceNormalVec.dot(lightDir))) - lightDir;
         reflectionVector = reflectionVector.normalized(); 
-
         double specularFactor = std::pow(std::max(0.0, reflectionVector.dot(viewDir)), mat.Ns);
+        directColor.r += specularColor.r * specularFactor * attenuation;
+        directColor.g += specularColor.g * specularFactor * attenuation;
+        directColor.b += specularColor.b * specularFactor * attenuation;
+    }
+    
+    return directColor;
+}
 
-        finalColor.r += mat.Ks.r * specularFactor;
-        finalColor.g += mat.Ks.g * specularFactor;
-        finalColor.b += mat.Ks.b * specularFactor;
+Color3f trace(const Ray& ray, const Scene* scene, int depth) {
+    if (depth <= 0) {
+        return Color3f(0, 0, 0);
     }
 
-    finalColor.r = Color3f::clamp(finalColor.r);
-    finalColor.g = Color3f::clamp(finalColor.g);
-    finalColor.b = Color3f::clamp(finalColor.b);
+    HitInfo hit;
+    if (scene->intersect(ray, hit)) {
+        // --- FIX: Assign the address of the ray to the pointer ---
+        hit.ray = &ray;
+        hit.material = hit.object->getMaterialForTriangle(hit.originalTriangleIndex);
+        
+        if (!hit.material) {
+            return Color3f(1, 0, 1);
+        }
 
-    return finalColor;
+        Color3f finalColor = calculateDirectShading(hit, scene);
+        
+        bool isReflective = hit.material->Ks.r > 0.0f || hit.material->Ks.g > 0.0f || hit.material->Ks.b > 0.0f;
+        if (isReflective) {
+            Vector3 viewVec = (ray.origin - hit.position).normalized();
+            Vector3 reflectDir = (hit.normal.asVector() * (2.0 * hit.normal.asVector().dot(viewVec))) - viewVec;
+            Ray reflectionRay(hit.position + hit.normal.asVector() * 1e-4, reflectDir.normalized());
+            
+            Color3f reflectionColor = trace(reflectionRay, scene, depth - 1);
+            finalColor.r += reflectionColor.r * hit.material->Ks.r;
+            finalColor.g += reflectionColor.g * hit.material->Ks.g;
+            finalColor.b += reflectionColor.b * hit.material->Ks.b;
+        }
+
+        if (hit.material->isTransparent()) {
+            Ray transmittedRay(hit.position - hit.normal.asVector() * 1e-4, ray.direction);
+            float transparency = 1.0f - hit.material->d;
+            
+            Color3f refractionColor = trace(transmittedRay, scene, depth - 1);
+            finalColor.r = finalColor.r * (1.0f - transparency) + refractionColor.r * transparency;
+            finalColor.g = finalColor.g * (1.0f - transparency) + refractionColor.g * transparency;
+            finalColor.b = finalColor.b * (1.0f - transparency) + refractionColor.b * transparency;
+        }
+
+        return finalColor;
+
+    } else {
+        return Color3f(0.7f, 0.8f, 1.0f);
+    }
+}
+
+// ... (rest of the file remains the same)
+
+void render(Camera* cam, Scene* scene){
+    int height = cam->get_height_pixels();
+    int width = cam->get_width_pixels();
+
+    std::vector<unsigned char> raw;
+    raw.reserve(height * width * 3);
+    
+    for(int y = 0; y < height; y++){
+        for(int x = 0; x < width; x++){
+            Ray ray = cam->get_ray(x,y);
+            Color3f pixelColor = trace(ray, scene, MAX_RECURSION_DEPTH);
+            Color3u8 finalPixelColor = pixelColor.to_u8();
+            raw.push_back(finalPixelColor.r);
+            raw.push_back(finalPixelColor.g);
+            raw.push_back(finalPixelColor.b);
+        }
+    }
+    save_image_as_png(raw, width, height);
 }
 
 
-//Strahlverfolgung
-HitInfo raytrace(const Ray& ray, Scene* scene) {
-    HitInfo hitinfo;
-    scene->intersect(ray, hitinfo); // Das nutzt das globale BVH!
-    return hitinfo;
-}
-
-//Speichern
 void save_image_as_png(const std::vector<unsigned char>& image_data, int width, int height) {
-    // Sicherstellen, dass das Verzeichnis existiert
     const std::string dir = "generatedImages";
     if (!(std::filesystem::exists(dir) && std::filesystem::is_directory(dir))) {
         try {
@@ -77,7 +153,6 @@ void save_image_as_png(const std::vector<unsigned char>& image_data, int width, 
         }
     }
 
-    // Eindeutigen Dateinamen finden
     int counter = 0;
     std::string filename_string;
     do {
@@ -91,33 +166,4 @@ void save_image_as_png(const std::vector<unsigned char>& image_data, int width, 
     const char* filename = filename_string.c_str();
     stbi_write_png(filename, width, height, 3, image_data.data(), width * 3);
     std::cout << "Bild gespeichert als: " << filename << std::endl;
-}
-
-// rendern des Bildes
-void render(Camera* cam, Scene* scene){
-    int height = cam->get_height_pixels();
-    int width = cam->get_width_pixels();
-
-    std::vector<unsigned char> raw;
-    raw.reserve(height * width * 3);
-    int hitCount = 0;
-    for(int y = 0; y < height; y++){
-        for(int x = 0; x < width; x++){
-            Ray ray = cam->get_ray(x,y);
-            Color3u8 pixelColor; 
-            HitInfo hit = raytrace(ray, scene);
-            if(hit.hit){
-                hitCount++;
-                Color3f shadedColor = calculateShadedColor(ray, hit, scene);
-                pixelColor = shadedColor.to_u8();
-            } else{
-                pixelColor = Color3f(1,1,1).to_u8(); // Hintergrund
-            }
-            raw.push_back(pixelColor.r);
-            raw.push_back(pixelColor.g);
-            raw.push_back(pixelColor.b);
-        }
-    }
-    std::cout << "Pixel mit Hit: " << hitCount << std::endl;
-    save_image_as_png(raw, width, height);
 }

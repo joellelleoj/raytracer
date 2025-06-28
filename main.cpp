@@ -10,18 +10,32 @@ int main() {
     Scene scene;
 
     try {
-        // Kamera initialisieren
-        // Zentrum ungefähr:
-        Camera* cam = Camera::getInstance(Point3(30, 30, 30), Vector3(-1, -1, -1), {1920,1080}, 60);
+        // 1. Define where the camera is.
+        Point3 eye_position(90000, 90000, 90000);
+
+        // 2. Define the point in the world you want to look at.
+        Point3 target_point(0, 0, 0);
+
+        // 3. Define the "up" direction for the world. (0,1,0) is almost always correct.
+        Vector3 world_up(0, -1, 0);
+
+        // Calculate the view direction vector
+        Vector3 view_direction = (target_point - eye_position).normalized();
+        
+        // Create the camera
+        Camera* cam = Camera::getInstance(eye_position, view_direction, world_up, {1920, 1080}, 60);
+
+        // Add multiple light sources to the scene
+        scene.addLight(Light(Point3(100, 100, 100), 10000.0f));
+        scene.addLight(Light(Point3(-100, 100, 100), 8000.0f));
 
         // Lade das Couch-Objekt (inkl. zugehöriger .mtl falls im OBJ referenziert)
-        std::string objPath = "models/indoor_plant_02.obj";
-        auto obj = OBJLoader::load(objPath);
+        std::string models_dir = std::filesystem::path(__FILE__).parent_path().string() + "/models";
+        auto obj = OBJLoader::load("indoor plant_02.obj", models_dir);
         if (!obj) {
-            std::cerr << "Fehler beim Laden von " << objPath << "\n";
+            std::cerr << "Fehler beim Laden des OBjekts\n";
             return 1;
         }
-        scene.addLightsource(Point3(1000, 1000, 1000), 1000.0); // Beispiel-Lichtquelle
         scene.addObject(std::move(obj));
         scene.buildBVH();
 
@@ -29,7 +43,7 @@ int main() {
         std::cout << "Dreiecke im Objekt: " << scene.getObjects()[0]->getTriangles().size() << std::endl;
 
 
-        std::cout << "Couch-Objekt erfolgreich geladen und BVH gebaut!\n";
+        std::cout << "Objekt erfolgreich geladen und BVH gebaut!\n";
         render(cam, &scene);
 
     } catch (const std::exception& e) {

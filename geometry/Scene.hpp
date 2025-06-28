@@ -5,7 +5,8 @@
 #include <iostream> // Für std::cout
 #include "../math/BVH.hpp"
 #include "Object.hpp"
-
+#include "Light.hpp"
+#include <Texture.hpp>
 
 /**
  * @brief Szene mit Liste von Objekten.
@@ -15,7 +16,8 @@ public:
     std::vector<std::unique_ptr<Object>> objects; 
     std::unique_ptr<BVH> root = nullptr;
     std::vector<Vertex> allVertices; // globales Vertex-Array für BVH
-    Point3 lightSource; // Beispiel-Lichtquelle, kann erweitert werden
+    std::vector<Light> lights; // List of light sources in the scene
+    mutable std::unordered_map<std::string, Texture> texture_cache;
 
     Scene() = default;
 
@@ -27,9 +29,21 @@ public:
         return objects;
     }
 
-    void addLightsource(const Point3& position, float intensity) {
-        lightSource = position;
-        // Hier könnte man auch eine Liste von Lichtquellen führen
+    void addLight(const Light& light) {
+        lights.push_back(light);
+
+    }
+    
+    const Texture* getTexture(const std::string& path) const {
+        if (path.empty()) return nullptr;
+        if (texture_cache.find(path) == texture_cache.end()) {
+            texture_cache.emplace(path, Texture(path));
+            if (!texture_cache.at(path).isValid()) {
+                texture_cache.erase(path);
+                return nullptr;
+            }
+        }
+        return &texture_cache.at(path);
     }
 
     void buildBVH() {

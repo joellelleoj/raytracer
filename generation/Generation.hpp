@@ -11,7 +11,9 @@
 #include <string>
 #include <list>
 
-HitInfo raytrace(const Ray& ray, Scene* scene);
+Color3f trace(const Ray& ray, const Scene* scene, int depth);
+
+HitInfo findClosestHit(const Ray& ray, Scene* scene);
 
 void save_image_as_png(const std::vector<unsigned char>& image_data, int width, int height);
 
