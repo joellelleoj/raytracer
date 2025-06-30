@@ -1,43 +1,26 @@
 #ifndef CAMERA_HPP
 #define CAMERA_HPP
 
-#include <../math/Vector3.hpp>
-#include <../math/Point3.hpp>
-#include <../math/Ray.hpp>
-#include <array>
+#include "../math/Vector3.hpp"
+#include "../math/Point3.hpp"
+#include "../math/Ray.hpp"
 
 class Camera {
 private:
-    static Camera* instance;
-    Point3 eye;
-    Vector3 view;
-    double pixelsize;
-    int width_pixels;
-    int height_pixels;
-    double distance;
-    Vector3 pixel_vertical;
-    Vector3 pixel_horizontal;
-    Point3 screen_center;
+    Point3 origin;
+    Point3 lower_left_corner;
+    Vector3 horizontal;
+    Vector3 vertical;
 
-    // Konstruktor privat – niemand kann `new Camera()` machen
-    Camera(Point3 p, Vector3 v, Vector3 up, const std::array<int, 2>& pixelcount, int pixeldensity);
-
-    // Kein Kopieren oder Zuweisen
-    Camera(const Camera&) = delete;
-    Camera& operator=(const Camera&) = delete;
+    Camera(Point3 lookfrom, Point3 lookat, Vector3 vup, double vfov, double aspect_ratio);
 
 public:
-    static Camera* getInstance(Point3 p, Vector3 v, Vector3 up, const std::array<int, 2>& pixelcount, int pixeldensity);
-    static void destroy();
+    static Camera create(Point3 lookfrom, Point3 lookat, Vector3 vup, double vfov, double aspect_ratio);
 
-    Point3 get_pixel(int x, int y) const;
-    Ray get_ray(int x, int y) const;
+    Ray get_ray(double u, double v) const;
 
-    // Beispielmethode
-    void printPosition() const;
-
-    int get_width_pixels(){return width_pixels;}
-    int get_height_pixels(){return height_pixels;}
+    int width_pixels;
+    int height_pixels;
 };
 
 #endif

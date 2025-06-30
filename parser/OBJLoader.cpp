@@ -77,19 +77,16 @@ std::unique_ptr<Object> OBJLoader::load(const std::string& filepath, const std::
                 std::stringstream tokenStream(tok);
                 std::string segment;
                 
-                // Vertex position index
                 std::getline(tokenStream, segment, '/');
                 if (!segment.empty()) key.vIdx = std::stoul(segment) - 1;
                 
-                // Vertex texture coordinate index
                 if (tokenStream.peek() != '/') {
                     std::getline(tokenStream, segment, '/');
                     if (!segment.empty()) key.vtIdx = std::stoul(segment) - 1;
                 } else {
-                    tokenStream.get(); // Skip the extra '/' for v//vn format
+                    tokenStream.get(); 
                 }
                 
-                // Vertex normal index
                 std::getline(tokenStream, segment, '/');
                 if (!segment.empty()) key.vnIdx = std::stoul(segment) - 1;
 

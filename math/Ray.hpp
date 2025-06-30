@@ -4,8 +4,6 @@
 #include "Vector3.hpp"
 #include "Point3.hpp"
 
-// inverse direction method needed
-
 /**
  * @brief Repräsentiert einen Strahl im 3D-Raum mit Ursprung und Richtung
  * 

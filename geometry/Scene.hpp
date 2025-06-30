@@ -55,7 +55,6 @@ public:
         const auto& verts = obj_ptr->getVertices();
         const auto& tris = obj_ptr->getTriangles();
 
-        // Füge Vertices hinzu
         allVertices.insert(allVertices.end(), verts.begin(), verts.end());
 
         // Triangle-Indizes anpassen (wegen globalem Vertex-Array)
@@ -75,7 +74,7 @@ public:
 
     // BVH bauen
     root = BVH::buildBVH(allTriangles, allVertices);
-    std::cout << "[Scene] BVH built with " << allTriangles.size() << " triangles.\n"; // Debug print
+    std::cout << "[Scene] BVH built with " << allTriangles.size() << " triangles.\n";
 }
     // Ray-Szene-Intersection: gibt true zurück, wenn ein Objekt getroffen wurde
     bool intersect(const Ray& ray, HitInfo& hit) const {

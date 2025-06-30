@@ -3,7 +3,7 @@
 #include "../math/Point3.hpp"
 #include "../math/Normal.hpp"
 #include "../math/Vector2.hpp"
-#include "../math/Vector3.hpp" // Added for tangent/bitangent
+#include "../math/Vector3.hpp"
 
 /**
  * @brief Eckpunkt eines Dreiecks in 3D mit Position und Normale

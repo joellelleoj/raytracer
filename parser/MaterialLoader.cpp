@@ -51,8 +51,6 @@ std::unordered_map<std::string, Material> MaterialLoader::loadMTL(const std::str
         else if (type == "map_Bump" || type == "bump") { currentMaterial.map_bump_path = process_texture_path(tail); }
     }
 
-    // --- CRITICAL FIX ---
-    // Save the very last material in the file.
     if (!currentMaterial.name.empty()) {
         materials[currentMaterial.name] = currentMaterial;
     }

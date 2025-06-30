@@ -28,10 +28,9 @@ public:
 
     Color3f getColor(float u, float v) const {
         if (pixels.empty()) {
-            return Color3f(1.0f, 0.0f, 1.0f); // Return magenta for missing texture
+            return Color3f(1.0f, 0.0f, 1.0f); 
         }
 
-        // Clamp UV coordinates and flip V for standard OBJ format
         u = std::max(0.0f, std::min(1.0f, u));
         v = 1.0f - std::max(0.0f, std::min(1.0f, v));
 
@@ -40,7 +39,7 @@ public:
         int index = (y * width + x) * channels;
 
         if (index + channels > pixels.size()) {
-             return Color3f(1.0f, 0.0f, 1.0f); // Out of bounds
+             return Color3f(1.0f, 0.0f, 1.0f);
         }
 
         float r = pixels[index] / 255.0f;

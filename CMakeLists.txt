@@ -12,22 +12,19 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/generation
 )
 
-# Explicitly list all your source files here. This is more reliable than GLOB.
 set(RAYTRACER_SOURCES
     main.cpp
     geometry/Object.cpp
     generation/Camera.cpp
     generation/Generation.cpp
-    generation/stb_image_impl.cpp  # <-- The crucial addition
+    generation/stb_image_impl.cpp
     generation/stb_image_write_impl.cpp
     parser/MaterialLoader.cpp
     parser/OBJLoader.cpp
 )
 
-# 🔧 Compile all the listed source files into the executable
 add_executable(raytracer ${RAYTRACER_SOURCES})
 
-# For Windows secure CRT warnings
 if(WIN32)
     target_compile_definitions(raytracer PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()

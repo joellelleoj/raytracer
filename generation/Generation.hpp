@@ -2,7 +2,6 @@
 #include "../math/Ray.hpp"
 #include "../geometry/Scene.hpp"
 #include "Camera.hpp"
-#include "../geometry/Scene.hpp"
 #include "../material/Color.hpp"
 #include "stb_image_write.hpp"
 #include <iostream>

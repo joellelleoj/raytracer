@@ -1,57 +1,31 @@
 #include "Camera.hpp"
-#include <iostream>
+#include <cmath>
 
-// Statische Instanzzeiger initialisieren
-Camera* Camera::instance = nullptr;
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 
-// Privater Konstruktor
-Camera::Camera(Point3 p, Vector3 v, Vector3 up, const std::array<int, 2>& pixelcount, int pixeldensity)
-    : eye(p), view(v.normalized()), width_pixels(pixelcount[0]), height_pixels(pixelcount[1]), pixelsize(1.0 / pixeldensity) {
+Camera::Camera(Point3 lookfrom, Point3 lookat, Vector3 vup, double vfov, double aspect_ratio) {
+    double theta = vfov * M_PI / 180.0; // Umrechnung von Grad in Radiant
+    double h = tan(theta / 2.0);
+    double viewport_height = 2.0 * h;
+    double viewport_width = aspect_ratio * viewport_height;
+
+    Vector3 w = (lookfrom - lookat).normalized(); // z-Achse der Kamera 
+    Vector3 u = vup.cross(w).normalized();      // x-Achse der Kamera
+    Vector3 v = w.cross(u);                     // y-Achse der Kamera
+
+    origin = lookfrom;
+    horizontal = u * viewport_width;
+    vertical = v * viewport_height;
     
-    if (width_pixels >= height_pixels){
-        distance = 1.2 * width_pixels * pixeldensity;
-    } else{
-        distance = 1.2 * height_pixels * pixeldensity;
-    }
-    
-    // Create a stable coordinate system for the camera
-    Vector3 w = view.flip().normalized(); // z-axis for camera
-    Vector3 u = up.cross(w).normalized(); // x-axis for camera
-    Vector3 v_cam = w.cross(u);           // y-axis for camera
-
-    screen_center = eye + view * distance;
-    pixel_horizontal = u * pixelsize;
-    pixel_vertical = v_cam * pixelsize;
+    lower_left_corner = origin - horizontal / 2.0 - vertical / 2.0 - w;
 }
 
-// Singleton-Zugriff
-Camera* Camera::getInstance(Point3 p, Vector3 v, Vector3 up, const std::array<int, 2>& pixelcount, int pixeldensity) {
-    if (instance) {
-        destroy(); // Destroy old instance if it exists to create a new one
-    }
-    instance = new Camera(p, v, up, pixelcount, pixeldensity);
-    return instance;
+Camera Camera::create(Point3 lookfrom, Point3 lookat, Vector3 vup, double vfov, double aspect_ratio) {
+    return Camera(lookfrom, lookat, vup, vfov, aspect_ratio);
 }
 
-// Speicher freigeben
-void Camera::destroy() {
-    delete instance;
-    instance = nullptr;
-}
-
-// Berechnung eines Pixel-Punkts
-Point3 Camera::get_pixel(int x, int y) const {
-    return screen_center 
-        + pixel_horizontal * (x - width_pixels / 2)
-        + pixel_vertical * (y - height_pixels / 2);
-}
-
-// Ray von Auge zu Pixel
-Ray Camera::get_ray(int x, int y) const {
-    return Ray(eye, (get_pixel(x, y) - eye));
-}
-
-// Position ausgeben
-void Camera::printPosition() const {
-    std::cout << "Camera Position: " << eye << "Camera Direction: " << view << '\n';
+Ray Camera::get_ray(double u, double v) const {
+    return Ray(origin, lower_left_corner + horizontal * u + vertical * v - origin);
 }

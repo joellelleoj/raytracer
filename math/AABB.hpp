@@ -23,7 +23,6 @@ struct AABB {
         max(std::numeric_limits<double>::lowest(), std::numeric_limits<double>::lowest(), std::numeric_limits<double>::lowest())
     {}
 
-
     // Parameterized constructor.
     AABB(const Point3& pMin, const Point3& pMax) : min(pMin), max(pMax) {}
 
@@ -50,14 +49,12 @@ struct AABB {
         expand(box.max);
     }
 
-
-
     Point3 center() const {
         return (min + max) * 0.5; 
     }
 
     int longestAxis() const {
-        Vector3 diagonal = max - min; // Requires Point3 - Point3 to return Vector3
+        Vector3 diagonal = max - min;
         if (diagonal.x > diagonal.y && diagonal.x > diagonal.z) {
             return 0; // X-axis is longest
         } else if (diagonal.y > diagonal.z) {
@@ -67,15 +64,6 @@ struct AABB {
         }
     }
 
-    /**
-     * @brief Tests if a ray intersects the AABB and returns the entry and exit t-values.
-     * Implements the optimized Slab Method for AABB intersection.
-     * @param ray The ray to test.
-     * @param t_enter Reference to store the smaller (entry) t-value of intersection.
-     * @param t_exit Reference to store the larger (exit) t-value of intersection.
-     * @return True if the ray intersects the box, false otherwise.
-     * The intersection is considered valid only if t_exit > 0.
-     */
     bool intersect(const Ray& ray, double& t_enter, double& t_exit) const {
         t_enter = 0.0;
         t_exit = std::numeric_limits<double>::max();

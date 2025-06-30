@@ -7,7 +7,6 @@
 
 /**
  * @brief 2D-Vector speziell für Texturkoordinaten (u,v)
- * Typischer Wertebereich: [0, 1]
  */
 struct Vector2 {
     double u = 0.0;

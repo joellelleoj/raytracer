@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include <iostream> 
+#include "../math/AABB.hpp"
 
 /**
  * @brief Repräsentiert ein Objekt als Indexed Triangle Mesh
@@ -39,35 +40,21 @@ public:
     const std::vector<Vertex>& getVertices() const;
     const std::vector<Triangle>& getTriangles() const;
 
-    // Geometrie (in vektor-datenstruktur) hinzugügen
     size_t addVertex(const Vertex& v);
     void addTriangle(size_t i0, size_t i1, size_t i2, unsigned int smoothingGroup);
 
-    /**
-     * @brief Gibt eine Kante eines Dreiecks zurück
-     * Counterclockwise vertex winding (0->1->2)
-     * @param tIdx Index des Dreiecks in der Vectordatenstruktur
-     * @param edgeIdx Nummer der Kante 
-     * @return Der Richtungsvektor der Kante
-     */
     Vector3 getEdge(size_t tIdx, int edgeIdx) const;
 
-    // Normale Berechnung
     Normal getTriangleNormal(size_t tIdx) const;
-
-    /**
-     * @brief Berechnet die Vertex-Normalen aus den Flächennormalen
-     * right-hand rule and counterclockwise vertex winding
-     */
     void computeVertexNormals();
-
-
-    void setMaterial(size_t triangleIndex, const std::string& name); // Assigns a material by name to a specific triangle
-    const Material* getMaterialForTriangle(size_t triangleIndex) const; // Retrieves the Material associated with a specific triangle
-    void addMaterial(const Material& mat); // Adds a Material definition to the object's material library
+    void setMaterial(size_t triangleIndex, const std::string& name);
+    const Material* getMaterialForTriangle(size_t triangleIndex) const; 
+    void addMaterial(const Material& mat);
     void setName(const std::string &newName);
     const std::string &getName() const;
     void computeTangentsAndBitangents();
+
+    AABB getBoundingBox() const;
 };
 
 #endif
